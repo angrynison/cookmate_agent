@@ -43,7 +43,7 @@ class RecipeRequest(BaseModel):
     expire_pantries: Optional[List[str]] = Field(description="유통기한 임박 재료 리스트", default=None)
     cuisines: Optional[List[CuisineEnum]] = Field(description="선호하는 요리 종류 (한식, 중식, 일식, 양식, 기타)", default=None)
 
-    #field_validator는 deprecated되어 model_validator로 변경
+    #field_validator는 값을 변경함 그래서 model_validator로 변경
     @model_validator(mode="after")
     def validate_fields(self):
         pantries_set = set(self.pantries) if self.pantries else set()
