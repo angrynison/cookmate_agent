@@ -61,11 +61,16 @@ class TranslatedIngredients(BaseModel):
     """한국어 식재료 이름을 LLM으로 영어 검색어로 번역한 결과"""
     translations: list[TranslatedIngredient] = Field(description="입력 순서대로, 입력 하나당 정확히 하나")
 
-# mfds_recipes.json 한 건의 저장 형태로 레시피 생성을 위한 LLM 응답 형식임
+# mfds_recipes.json 한 건의 저장 형태로 레시피 생성을 위한 LLM 입력 형식임
 # ingredients는 전처리 가공이 어려워 normalized_LLM 실행결과 형식(NormalizedIngredients)에서 받아 코드에서 조립한다
 class FormattedRecipe(BaseModel):
     title: str = Field(description = "레시피 제목")
     ingredients: list[CandidateIngredient] = Field(description = "레시피에 포함된 재료 목록 (이름 + 원문 + 소제목)")
+    # 두 칸 모두 "레시피 기준" (기본 양념 제외): used + missed = 레시피 재료 수
+    # 식약처는 이름표 set으로 직접 계산, Spoonacular는 API의 usedIngredientCount / missedIngredientCount
+    used_ingredients_count: int | None = Field(default=None, description = "레시피 재료 중 보유한 재료 수 (레시피 기준, 기본 양념 제외)")
+    missed_ingredients_count: int | None = Field(default=None, description = "레시피 재료 중 보유 재료에 없는 수 (레시피 기준, 기본 양념 제외)")
+    expiring_used_count: int | None = Field(default=None, description = "레시피 재료 중 보유한 유통기한 임박 재료 수 (레시피 기준, 기본 양념 제외)")
     steps: list[str] = Field(description = "조리 순서 및 레시피 상세 설명")
     raw_text: str | None = Field(default = None, description = "비정형 Raw Data를 위한 필드")
     tip: str | None = Field(default = None, description = "레시피 팁")
@@ -75,3 +80,5 @@ class FormattedRecipe(BaseModel):
     # 식약처 RCP_SEQ, Spoonacular id처럼 원본을 다시 찾을 수 있는 키 (Tavily는 고유 ID가 없으므로 None, url로 대체)
     # RCP_SEQ는 문자열("137"), Spoonacular id는 숫자(73420)라서 하나로 맞추기 위해 str로 저장
     source_id: str | None = Field(default=None, description="원본 데이터의 고유 ID (식약처 RCP_SEQ, Spoonacular id)")
+
+    score: float | None = Field(default=None, description="레시피 점수")
