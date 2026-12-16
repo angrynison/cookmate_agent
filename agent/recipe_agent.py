@@ -6,7 +6,7 @@ from typing import List, TypedDict
 from agent.agent_method.ingredient_translator import translate_ingredients
 from agent.agent_method.generate_recipe_llm import generate_recipe_with_llm
 from agent.agent_method.mfds.mfds_api import search_recipes_mfds, normalize_keys
-from agent.agent_method.spoonacular.spoonacular_api import search_spoonacular_candidates,normalize_names
+from agent.agent_method.spoonacular.spoonacular_api import SpoonacularApiError, search_spoonacular_candidates,normalize_names
 from agent.agent_method.ranking import rank_recipes
 from agent.agent_dto import FormattedRecipe
 from schemas import RecipeRequest, RecipeResponse
@@ -92,7 +92,12 @@ def spoonacular_node(state: RecipeState):
 
 
     # Spoonacular API Raw data 검색
-    spoonacular_results = search_spoonacular_candidates(pantries, expire_pantries)
+    try:
+        spoonacular_results = search_spoonacular_candidates(pantries, expire_pantries)
+    except SpoonacularApiError as e:
+        print(f"Spoonacular 실패, 식약처로 대체: {e}")
+        return {"recipe_candidates": None}
+
     pantry_count = len(normalize_names(pantries))
     expiring_count = len(normalize_names(expire_pantries))
 
@@ -110,6 +115,7 @@ def spoonacular_node(state: RecipeState):
 
 
 
+
 def tavily_node(state: RecipeState):
     """
     1. State에서 재료(pantries) 리스트를 꺼낸다.
@@ -118,7 +124,7 @@ def tavily_node(state: RecipeState):
     4. State 업데이트
     """
 
-def ranking_candidates_node(state: RecipeState):
+def ranking_node(state: RecipeState):
     """
     1. State에서 recipe_candidates를 꺼낸다.
     2. ranking 로직을 실행한다.

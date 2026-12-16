@@ -1,10 +1,9 @@
 # 아래 node(메서드)들을 순서대로 연결하여 파이프라인으로 조립
 from langgraph.graph import END, START, StateGraph
 
-from agent.recipe_agent import RecipeState, generate_final_recipe_node, translate_node, mfds_node, spoonacular_node, tavily_node, ranking_candidates_node
+from agent.recipe_agent import RecipeState, generate_final_recipe_node, translate_node, mfds_node, spoonacular_node, tavily_node, ranking_node
 from schemas import CuisineEnum
 import random
-
 
 # 분기 판단 함수 (요리 종류 → 검색 소스 선택)
 #    지금은 검색 노드가 식약처 하나뿐이라 그래프에 연결하지 않음
@@ -25,6 +24,14 @@ def route_by_cuisine(state: RecipeState) -> str:
 
     return "translate_node"
 
+def route_after_spoonacular(state: RecipeState) -> str:
+    candidates = state.get("recipe_candidates")
+
+    if candidates:
+        return "ranking_node"
+
+    else:
+        return "mfds_node"
 
 # 그래프 정의 
 builder = StateGraph(RecipeState)
@@ -34,7 +41,7 @@ builder.add_node("mfds_node", mfds_node)
 builder.add_node("translate_node", translate_node)
 builder.add_node("spoonacular_node", spoonacular_node)
 builder.add_node("tavily_node", tavily_node)
-builder.add_node("ranking_candidates", ranking_candidates_node)
+builder.add_node("ranking_node", ranking_node)
 builder.add_node("generate_final_recipe_node", generate_final_recipe_node)
 
 """
@@ -49,18 +56,18 @@ END 노드 추가
 builder.add_conditional_edges(START, route_by_cuisine) 
 
 # 식약처 검색 노드 연결
-builder.add_edge("mfds_node", "ranking_candidates")
+builder.add_edge("mfds_node", "ranking_node")
 
 # 영어 변역이 필요한 노드 연결
 # Spoonacular 검색 노드 연결
 builder.add_edge("translate_node", "spoonacular_node")
-builder.add_edge("spoonacular_node", "ranking_candidates")
+builder.add_conditional_edges("spoonacular_node", route_after_spoonacular)
 
 # tavily 검색 노드 추가 후 연결
-builder.add_edge("tavily_node", "ranking_candidates")
+builder.add_edge("tavily_node", "ranking_node")
 
 # 랭킹 노드 연결
-builder.add_edge("ranking_candidates", END)
+builder.add_edge("ranking_node", END)
 
 # # 최종 레시피 노드 연결
 # builder.add_edge("generate_final_recipe_node", END)
