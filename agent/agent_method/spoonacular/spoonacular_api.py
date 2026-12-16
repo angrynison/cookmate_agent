@@ -14,6 +14,11 @@ SPOONACULAR_API_KEY = os.getenv("SPOONACULAR_API_KEY")
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
 OUTPUT_PATH = PROJECT_ROOT / "data" / "spoonacular_raw.json"
 
+# ignorePantry=True일 때 Spoonacular가 used/missed에서 빼는 기본 재료 (실제 응답으로 확인)
+# soy sauce, butter는 Spoonacular가 세므로 넣지 않는다 (식약처 _STAPLES에는 간장이 있음)
+_STAPLES = {"water", "salt", "sugar", "brown sugar", "pepper", "black pepper", "flour",
+            "oil", "vegetable oil", "olive oil", "sesame oil"}
+
 
 class SpoonacularApiError(RuntimeError):
     """Spoonacular 호출 실패 (키 없음, 연결 실패, 4xx/5xx). 노드·호출하는 쪽이 다른 예외와 구분할 수 있게"""
@@ -76,10 +81,10 @@ def is_valid_recipe(row: dict) -> bool:
 def normalize_names(names: list[str]) -> set[str]:
     """
     1. 앞뒤 공백 제거, 소문자로 통일
-    2. 빈 문자열 제외 (set이라 중복은 자동 제거)
+    2. 기본 재료와 빈 문자열 제외 (set이라 중복은 자동 제거)
     """
     keys = {name.strip().lower() for name in names if name}
-    return keys - {""}
+    return keys - _STAPLES - {""}
 
 
 def normalize_spoonacular_data(raw_recipes: list[dict], expire_pantries: list[str]) -> list[FormattedRecipe]:
