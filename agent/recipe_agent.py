@@ -5,20 +5,28 @@ from typing import List, TypedDict
 
 from agent.agent_method.ingredient_translator import translate_ingredients
 from agent.agent_method.generate_recipe_llm import generate_recipe_with_llm
-from agent.agent_method.mfds.mfds_api import search_recipes_mfds
-from agent.agent_method.spoonacular.spoonacular_api import search_spoonacular_candidates
+from agent.agent_method.mfds.mfds_api import search_recipes_mfds, normalize_keys
+from agent.agent_method.spoonacular.spoonacular_api import search_spoonacular_candidates,normalize_names
+from agent.agent_method.ranking import rank_recipes
 from agent.agent_dto import FormattedRecipe
 from schemas import RecipeRequest, RecipeResponse
 
 # State 정의 (미리 정의해둔 State)
 class RecipeState(TypedDict):
-    # 1단계 파이프라인: 레시피 검색
+    # 1단계 파이프라인: 요청형태 전처리
     request: RecipeRequest
     translated_ingredients: list[str]
-    recipe_candidates: list[FormattedRecipe]
-    
+    expire_translated_ingredients: list[str]
 
-    # 2단계 파이프라인: eval -> 합격여부, feedback -> 불합격시 수정 지시사항, retry_count -> 무한루프 방지
+    # 2단계 파이프라인: 레시피 후보 검색 및 레시피 정규화
+    recipe_candidates: list[FormattedRecipe]
+    pantry_count: int
+    expiring_count: int
+
+    # 3단계 파이프라인: 레시피 후보 랭킹
+    ranked_candidates: list[FormattedRecipe]
+
+    # 4단계 파이프라인: eval -> 합격여부, feedback -> 불합격시 수정 지시사항, retry_count -> 무한루프 방지
     draft: RecipeResponse
     eval_passed: bool
     feedback: str
@@ -32,51 +40,68 @@ def translate_node(state: RecipeState):
     한국어 -> 영어로 번역하는 node
     """
     recipe_request = state.get("request")
-    pantries = recipe_request.pantries
-
-    translated = translate_ingredients(pantries)
+    pantries = recipe_request.pantries or []
+    expire_pantries = recipe_request.expire_pantries or []
+    translated = translate_ingredients(pantries) or []
+    expire_translated = translate_ingredients(expire_pantries) or []
 
     return {
-        **state,
-        "translated_ingredients" : translated
+        "translated_ingredients" : translated,
+        "expire_translated_ingredients" : expire_translated
     }
 
 # 식약처 검색 노드
 def mfds_node(state: RecipeState):
     """
     1. State에서 재료(pantries) 리스트를 꺼낸다.
-    2. 외부에 정의된 식약처 검색 로직을 실행한다. (오프라인으로 recipes.json에서 검색)
+    2. 식약처 검색 로직을 실행한다. (오프라인으로 recipes.json에서 검색)
     3. State 업데이트
     """
     recipe_request = state.get("request")
-    pantries = recipe_request.pantries
-    
+    pantries = recipe_request.pantries or []
+    expire_pantries = recipe_request.expire_pantries or []
+
+
     # Ministry of Food and Drug Safety (MFDS) 식약처 api Raw data 검색
-    mfds_results = search_recipes_mfds(pantries)
+    # 반환 형태: FormattedRecipe 리스트
+    mfds_results = search_recipes_mfds(pantries,expire_pantries)
+    pantry_count = len(normalize_keys(pantries))
+    expiring_count = len(normalize_keys(expire_pantries))
+
+    print(f"mfds 랭킹 후보 : {mfds_results}")
+    print(f"보유 재료 수 : {pantry_count}, 유통기한 임박 재료 수 : {expiring_count}")
 
     # State 업데이트
     return {
-        **state,
-        "recipe_candidates": mfds_results
+        "recipe_candidates": mfds_results,
+        "pantry_count": pantry_count,
+        "expiring_count": expiring_count
     }
 
 def spoonacular_node(state: RecipeState):
     """
     1. State에서 재료(pantries) 리스트를 꺼낸다.
-    2. 외부에 정의된 Spoonacular 검색 로직을 실행한다.
-    3. 검색 결과를 전처리한다
-    4. State 업데이트
+    2. Spoonacular 검색 로직을 실행한다.
+    3. State 업데이트
     """
 
     pantries = state.get("translated_ingredients")
+    expire_pantries = state.get("expire_translated_ingredients")
+
 
     # Spoonacular API Raw data 검색
-    spoonacular_results = search_spoonacular_candidates(pantries)
+    spoonacular_results = search_spoonacular_candidates(pantries, expire_pantries)
+    pantry_count = len(normalize_names(pantries))
+    expiring_count = len(normalize_names(expire_pantries))
+
+    print(f"spoonacular 랭킹 후보 : {spoonacular_results}")
+    print(f"보유 재료 수 : {pantry_count}, 유통기한 임박 재료 수 : {expiring_count}")
 
     # State 업데이트
     return {
-        **state,
-        "recipe_candidates": spoonacular_results
+        "recipe_candidates": spoonacular_results,
+        "pantry_count": pantry_count,
+        "expiring_count": expiring_count
     }
 
 
@@ -93,11 +118,23 @@ def tavily_node(state: RecipeState):
 def ranking_candidates_node(state: RecipeState):
     """
     1. State에서 recipe_candidates를 꺼낸다.
-    2. 외부에 정의된 ranking 로직을 실행한다.
+    2. ranking 로직을 실행한다.
     3. State 업데이트
     """
+    candidates = state.get("recipe_candidates")
+    pantry_count = state.get("pantry_count")
+    expiring_count = state.get("expiring_count")
 
-def llm_generate_recipe_node(state: RecipeState):
+    ranked_recipes = rank_recipes(candidates, pantry_count, expiring_count)
+
+    print(f"최종 레시피 후보3개: {ranked_recipes}")
+    
+    return {
+        "ranked_candidates": ranked_recipes
+    }
+
+
+def generate_final_recipe_node(state: RecipeState):
     """
     1. State에서 raw_data를 꺼낸다.
     2. 외부에 정의된 LLM 레시피 생성 로직을 실행한다.
