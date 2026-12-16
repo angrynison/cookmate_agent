@@ -73,15 +73,20 @@ if __name__ == "__main__":
     from schemas import RecipeRequest
 
     # 재료는 1개로 테스트 
-    initial_state = {"request": RecipeRequest(pantries=["돼지고기", "대파", "양파", "고추가루"], cuisines=[CuisineEnum.양식])}
+    initial_state = {"request": RecipeRequest(
+        user_id = 1,
+        pantries=["김치", "두부", "소금"], 
+        expire_pantries=["두부"], 
+        cuisines=[CuisineEnum.한식]
+        )}
     final_state = recipe_graph.invoke(initial_state)
-    candidates = final_state.get("recipe_candidates") or []
-    print("번역:", final_state.get("translated_ingredients"))
+
+    candidates = final_state.get("ranked_candidates") or []
     print(f"후보 {len(candidates)}개")
     for recipe in candidates:
         names = [ingredient.name for ingredient in recipe.ingredients]
-        print(f"- [{recipe.source.value} {recipe.source_id}] {recipe.title}")
-        print(f"  재료 {len(names)}개: {', '.join(names)}")
-        print(f"  단계 {len(recipe.steps)}개 | {recipe.url}")
+        print(f"  레시피 제목: {recipe.title}")
+        print(f"  단계 {len(recipe.steps)}개")
         print(f"  사용된 재료 수: {recipe.used_ingredients_count}, 부족한 재료 수: {recipe.missed_ingredients_count}")
+        print(f" 레시피 최종 점수: {recipe.score}")
 

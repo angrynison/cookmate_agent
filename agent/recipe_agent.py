@@ -68,7 +68,9 @@ def mfds_node(state: RecipeState):
     pantry_count = len(normalize_keys(pantries))
     expiring_count = len(normalize_keys(expire_pantries))
 
-    print(f"mfds 랭킹 후보 : {mfds_results}")
+    for result in mfds_results:
+        print(f"mfds 랭킹 후보 : {result.title}")
+
     print(f"보유 재료 수 : {pantry_count}, 유통기한 임박 재료 수 : {expiring_count}")
 
     # State 업데이트
@@ -94,9 +96,10 @@ def spoonacular_node(state: RecipeState):
     pantry_count = len(normalize_names(pantries))
     expiring_count = len(normalize_names(expire_pantries))
 
-    print(f"spoonacular 랭킹 후보 : {spoonacular_results}")
-    print(f"보유 재료 수 : {pantry_count}, 유통기한 임박 재료 수 : {expiring_count}")
+    for result in spoonacular_results:
+        print(f"spoonacular 랭킹 후보 : {result.title}")
 
+    print(f"보유 재료 수 : {pantry_count}, 유통기한 임박 재료 수 : {expiring_count}")
     # State 업데이트
     return {
         "recipe_candidates": spoonacular_results,
@@ -127,7 +130,9 @@ def ranking_candidates_node(state: RecipeState):
 
     ranked_recipes = rank_recipes(candidates, pantry_count, expiring_count)
 
-    print(f"최종 레시피 후보3개: {ranked_recipes}")
+    for result in ranked_recipes:
+        print(f"최종 레시피 후보: {result.title}")
+        print(f"레시피 점수 : {result.score}")
     
     return {
         "ranked_candidates": ranked_recipes
