@@ -1,6 +1,6 @@
 from fastapi import APIRouter
-from agent import recipe_agent
-from agent.agent_method.mfds.mfds_api import search_recipes_mfds
+from agent.graph import recipe_graph
+from agent.agent_dto import FormattedRecipe
 from schemas import (
     RecipeIngredient,
     LevelEnum, 
@@ -37,7 +37,7 @@ async def generate_recipe(request: RecipeRequest):
         "final_recipe": None
     }
 
-    final_State = recipe_agent.invoke(initial_State)
+    final_State = recipe_graph.invoke(initial_State)
     final_data = final_State.get("final_recipe", {})
 
     
@@ -50,31 +50,21 @@ async def generate_recipe(request: RecipeRequest):
 
 
 
+
 # 테스트 api
-@router.post("/generate/test", response_model=RecipeResponse)
+@router.post("/generate/test", response_model=list[FormattedRecipe])
 async def generate_recipe(request: RecipeRequest):
     """
     Spring Boot 서버로부터 요청받아 레시피를 생성 추후 수정 예정
-    (현재는 통신 테스트를 위한 더미 데이터 반환)
+    현재 통합 테스트 단계: 1단계(입력 데이터 전처리), 2단계(레시피 검색), 3단계(랭킹)까지 진행
+    4단계(LLM 평가 및 수정)는 아직 구현되지 않음
     """
     
     print(f"요청받은 사용자 ID: {request.user_id}")
     print(f"받은 재료 리스트: {request.pantries}")
+    print(f"받은 유통기한 임박 재료 리스트: {request.expire_pantries}")
+    print(f"받은 선호 요리 종류: {request.cuisines}")
 
-    pantires = request.pantries
-
-    dummy_response = RecipeResponse(
-        title="AI 추천 김치찌개",
-        content="1. 김치를 볶습니다.\n2. 물을 넣고 끓입니다.\n3. 돼지고기를 넣습니다.",
-        source="LangGraph AI Agent",
-        cost=8500,
-        cookingTime="30분",
-        level=LevelEnum.Level2,
-        cuisine=CuisineEnum.한식,
-        recipeIngredients=[
-            RecipeIngredient(name="김치", quantity=200, unit=UnitEnum.g),
-            RecipeIngredient(name="돼지고기", quantity=150, unit=UnitEnum.g)
-        ]
-    )
+    response = recipe_graph.invoke({"request": request})
     
-    return dummy_response
+    return response.get("ranked_candidates", [])
