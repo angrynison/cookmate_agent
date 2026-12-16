@@ -48,6 +48,7 @@ def search_recipes_tavily(query: str):
             
     return results
 
-query = "파스타,마늘,페퍼론치노,바지락을 활용한 레시피"
-results = search_recipes_tavily(query)
-pprint(results)
+if __name__ == "__main__":
+    query = "파스타,마늘,페퍼론치노,바지락을 활용한 레시피"
+    results = search_recipes_tavily(query)
+    pprint(results)
