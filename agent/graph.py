@@ -1,8 +1,9 @@
 # 아래 node(메서드)들을 순서대로 연결하여 파이프라인으로 조립
 from langgraph.graph import END, START, StateGraph
 
-from agent.recipe_agent import RecipeState, translate_node, mfds_node, spoonacular_node, tavily_node, ranking_candidates_node
+from agent.recipe_agent import RecipeState, generate_final_recipe_node, translate_node, mfds_node, spoonacular_node, tavily_node, ranking_candidates_node
 from schemas import CuisineEnum
+import random
 
 
 # 분기 판단 함수 (요리 종류 → 검색 소스 선택)
@@ -19,7 +20,8 @@ def route_by_cuisine(state: RecipeState) -> str:
         return "translate_node"
 
     if not cuisines or CuisineEnum.기타 in cuisines:
-        return "tavily_node"
+        random_choice = random.choice(["translate_node", "mfds_node"])
+        return random_choice
 
     return "translate_node"
 
@@ -33,6 +35,7 @@ builder.add_node("translate_node", translate_node)
 builder.add_node("spoonacular_node", spoonacular_node)
 builder.add_node("tavily_node", tavily_node)
 builder.add_node("ranking_candidates", ranking_candidates_node)
+builder.add_node("generate_final_recipe_node", generate_final_recipe_node)
 
 """
 이후 
@@ -44,14 +47,23 @@ END 노드 추가
 
 # 분기 판단 함수 연결
 builder.add_conditional_edges(START, route_by_cuisine) 
-# 번역이 필요한 api는 번역 -> 검색 노드 연결
-builder.add_edge("translate_node", "spoonacular_node")
+
 # 식약처 검색 노드 연결
 builder.add_edge("mfds_node", "ranking_candidates")
-# spoonacular 검색 노드 추가 후 연결
-builder.add_edge("spoonacular_node", END)
+
+# 영어 변역이 필요한 노드 연결
+# Spoonacular 검색 노드 연결
+builder.add_edge("translate_node", "spoonacular_node")
+builder.add_edge("spoonacular_node", "ranking_candidates")
+
 # tavily 검색 노드 추가 후 연결
 builder.add_edge("tavily_node", "ranking_candidates")
+
+# 랭킹 노드 연결
+builder.add_edge("ranking_candidates", END)
+
+# # 최종 레시피 노드 연결
+# builder.add_edge("generate_final_recipe_node", END)
 
 recipe_graph = builder.compile()
 
@@ -71,4 +83,5 @@ if __name__ == "__main__":
         print(f"- [{recipe.source.value} {recipe.source_id}] {recipe.title}")
         print(f"  재료 {len(names)}개: {', '.join(names)}")
         print(f"  단계 {len(recipe.steps)}개 | {recipe.url}")
+        print(f"  사용된 재료 수: {recipe.used_ingredients_count}, 부족한 재료 수: {recipe.missed_ingredients_count}")
 
