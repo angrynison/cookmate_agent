@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 from typing import List, Optional
 from enum import Enum
 
@@ -36,10 +36,27 @@ class RecipeIngredient(BaseModel):
     unit: UnitEnum = Field(description="단위")
 
 # AI 요청 스키마 (Spring Boot -> FastAPI)
+# exipre_pantries는 레시피 rank 계산용 필드임
 class RecipeRequest(BaseModel):
     user_id: int = Field(description="사용자 ID", default=1)
     pantries: List[str] = Field(description="보유 중인 재료 리스트")
+    expire_pantries: Optional[List[str]] = Field(description="유통기한 임박 재료 리스트", default=None)
     cuisines: Optional[List[CuisineEnum]] = Field(description="선호하는 요리 종류 (한식, 중식, 일식, 양식, 기타)", default=None)
+
+    #field_validator는 deprecated되어 model_validator로 변경
+    @model_validator(mode="after")
+    def validate_fields(self):
+        pantries_set = set(self.pantries) if self.pantries else set()
+        expire_pantries_set = set(self.expire_pantries) if self.expire_pantries else set()
+
+        pantries_check = {item.strip() for item in pantries_set}
+        expire_pantries_check = {item.strip() for item in expire_pantries_set}
+
+        difference = expire_pantries_check.difference(pantries_check)
+        if difference:
+            raise ValueError(f"잘못된 입력입니다, expire_pantries에 pantries에 없는 재료 {difference}가 포함되어 있습니다.")
+
+        return self
 
 # AI 응답 스키마 (FastAPI -> Spring Boot)
 class RecipeResponse(BaseModel):
@@ -50,3 +67,11 @@ class RecipeResponse(BaseModel):
     level: LevelEnum = Field(description="난이도 (Level0~Level5)")
     cuisine: CuisineEnum = Field(description="요리 종류 (예: 한식, 중식)")
     recipeIngredients: List[RecipeIngredient] = Field(description="레시피에 사용된 재료 목록")
+
+
+
+
+
+        
+            
+
