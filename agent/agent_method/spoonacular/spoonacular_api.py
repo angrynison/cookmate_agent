@@ -18,7 +18,7 @@ OUTPUT_PATH = PROJECT_ROOT / "data" / "spoonacular_raw.json"
 class SpoonacularApiError(RuntimeError):
     """Spoonacular 호출 실패 (키 없음, 연결 실패, 4xx/5xx). 노드·호출하는 쪽이 다른 예외와 구분할 수 있게"""
 
-def search_recipes_spoonacular(ingredients: list[str], number: int) -> dict:
+def search_recipes_spoonacular(pantries: list[str], number: int = 10) -> dict:
     """
     Spoonacular API를 사용하여 재료 기반 레시피 검색
     성공하면 응답 전체(dict: results, offset, number, totalResults), 실패하면 SpoonacularApiError
@@ -28,7 +28,7 @@ def search_recipes_spoonacular(ingredients: list[str], number: int) -> dict:
         raise SpoonacularApiError("SPOONACULAR_API_KEY가 .env에 없습니다")
 
     url = "https://api.spoonacular.com/recipes/complexSearch"
-    ingredients_str = ",".join(ingredients)
+    ingredients_str = ",".join(pantries)
 
     """
     sort -> "max-used-ingredients" 사용된 재료가 많은 순으로 정렬, "min-missed-ingredients"로 설정하면 부족한 재료가 적은 순으로 정렬
@@ -73,12 +73,24 @@ def is_valid_recipe(row: dict) -> bool:
     return True
 
 
-def normalize_spoonacular_data(raw_recipes: list[dict]) -> list[FormattedRecipe]:
+def normalize_names(names: list[str]) -> set[str]:
+    """
+    1. 앞뒤 공백 제거, 소문자로 통일
+    2. 빈 문자열 제외 (set이라 중복은 자동 제거)
+    """
+    keys = {name.strip().lower() for name in names if name}
+    return keys - {""}
+
+
+def normalize_spoonacular_data(raw_recipes: list[dict], expire_pantries: list[str]) -> list[FormattedRecipe]:
     """
     Spoonacular API의 Raw data를 FormattedRecipe로 변환
     """
     formatted_recipes: list[FormattedRecipe] = []
-    
+
+    # 유통기한 임박 재료 이름표 set
+    expire_set = normalize_names(expire_pantries)
+
     for row in raw_recipes:
 
         if not is_valid_recipe(row):
@@ -98,13 +110,25 @@ def normalize_spoonacular_data(raw_recipes: list[dict]) -> list[FormattedRecipe]
         for extended_ingredients in row.get("extendedIngredients", []):
             name = extended_ingredients.get("nameClean")
             original = extended_ingredients.get("original")
+            
             if name and original:
                 ingredients.append(CandidateIngredient(name=name, original=original))
+
+        # 사용된 재료 수 계산
+        used_ingredients_count = row.get("usedIngredientCount")
+        missed_ingredients_count = row.get("missedIngredientCount")
+
+        # 유통기한 임박 재료 수 계산
+        recipe_names = normalize_names([ingredient.name for ingredient in ingredients])
+        expire_used_count = len(expire_set & recipe_names)
 
         # FormattedRecipe 생성
         formatted_recipes.append(FormattedRecipe(
             title=title,
             ingredients=ingredients,
+            used_ingredients_count=used_ingredients_count,  
+            missed_ingredients_count=missed_ingredients_count,  
+            expiring_used_count=expire_used_count,
             steps=steps,
             raw_text=None,
             tip=None,
@@ -117,21 +141,24 @@ def normalize_spoonacular_data(raw_recipes: list[dict]) -> list[FormattedRecipe]
     return formatted_recipes
 
 
-def search_spoonacular_candidates(ingredients: list[str], number: int = 3) -> list[FormattedRecipe]:
+def search_spoonacular_candidates(pantries: list[str], expire_pantries: list[str], number: int = 10) -> list[FormattedRecipe]:
     """
     최종 호출 메소드
     """
-    response = search_recipes_spoonacular(ingredients, number)
+    response = search_recipes_spoonacular(pantries, number)
     rows = response.get("results", [])
-    return normalize_spoonacular_data(rows)
-
-
-# 테스트용
-def main() -> None:
-    """
-    저장해 둔 응답 파일로 변환 결과를 확인한다 (API 호출 없음, 디버깅용)
-    """
+    return normalize_spoonacular_data(rows, expire_pantries)
 
 
 if __name__ == "__main__":
-    main()
+    #테스트용
+    test_ingredients = ["garlic", "onion", "chicken"]
+    expire_pantries = ["garlic"]
+    try:
+        candidates=search_spoonacular_candidates(test_ingredients, expire_pantries=expire_pantries, number=10)
+        for recipe in candidates:
+            print(recipe.title, len(recipe.ingredients))
+            print(recipe.expiring_used_count)
+
+    except SpoonacularApiError as e:
+        print(f"Error: {e}")
