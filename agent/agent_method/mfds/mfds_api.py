@@ -1,9 +1,11 @@
 import csv
+import random
 import re
 import json
 from functools import lru_cache
 from pathlib import Path
 from agent.agent_dto import FormattedRecipe
+
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent.parent
 MFDS_RECIPES_PATH = PROJECT_ROOT / "data" / "mfds_recipes.json"  
@@ -64,13 +66,20 @@ def search_recipes_mfds(pantries: list[str], expire_pantries: list[str], number:
     오프라인 normazlied 된 mfds_recipes.json을 사용하여 재료 기반 레시피 검색
     """
 
+    # 로컬 저장된 mfds_recipes 스프링 빈과 같이 캐시에 등록
+    mfds_recipes = load_mfds_recipes()
+
+            
+
     # 사전에서 기본재료를 제외한 사용자가 입력한 재료 키 집합(내가 보유한 식재료 키)
     # set 적용
     staples = {_ingredient_key(item) for item in _STAPLES}
     my_keys = normalize_keys(pantries)
     expire_keys = normalize_keys(expire_pantries)   
 
-    mfds_recipes = load_mfds_recipes()
+    if not my_keys:
+        picked = random.sample(mfds_recipes, 3)
+        return picked
 
     scored = []
     for recipe in mfds_recipes:
@@ -100,10 +109,10 @@ def search_recipes_mfds(pantries: list[str], expire_pantries: list[str], number:
 
 if __name__ == "__main__":
     # 테스트용
-    name = ["물", "소금", "설탕", "후추", "후춧가루", "식용유", "참기름", "간장", "다진마늘", "채썬양파", "삶은계란"]
-    expire_pantries = ["간장", "다진마늘"]
+    pantries = []
+    expire_pantries = []
     try: 
-        formatted_recipes = search_recipes_mfds(name, expire_pantries, number=5)
+        formatted_recipes = search_recipes_mfds(pantries, expire_pantries, number=5)
     except Exception as e:
         print(f"Error: {e}")
     else:

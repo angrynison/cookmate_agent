@@ -21,7 +21,7 @@ _STAPLES = {"water", "salt", "sugar", "brown sugar", "pepper", "black pepper", "
 
 
 class SpoonacularApiError(RuntimeError):
-    """Spoonacular 호출 실패 (키 없음, 연결 실패, 4xx/5xx). 노드·호출하는 쪽이 다른 예외와 구분할 수 있게"""
+    """Spoonacular 호출 실패 (키 없음, 연결 실패, 4xx/5xx)"""
 
 def search_recipes_spoonacular(pantries: list[str], number: int = 10) -> dict:
     """
@@ -33,7 +33,10 @@ def search_recipes_spoonacular(pantries: list[str], number: int = 10) -> dict:
         raise SpoonacularApiError("SPOONACULAR_API_KEY가 .env에 없습니다")
 
     url = "https://api.spoonacular.com/recipes/complexSearch"
-    ingredients_str = ",".join(pantries)
+    normalized_pantries = normalize_names(pantries)
+    sort = "max-used-ingredients" if normalized_pantries else "random"
+
+    ingredients_str = ",".join(normalized_pantries)
 
     """
     sort -> "max-used-ingredients" 사용된 재료가 많은 순으로 정렬, "min-missed-ingredients"로 설정하면 부족한 재료가 적은 순으로 정렬
@@ -44,7 +47,7 @@ def search_recipes_spoonacular(pantries: list[str], number: int = 10) -> dict:
     params = {
         "includeIngredients": ingredients_str,
         "fillIngredients": True,
-        "sort": "max-used-ingredients",
+        "sort": sort,
         "ignorePantry": True,
         "number": number,
         "instructionsRequired": True,
@@ -157,8 +160,8 @@ def search_spoonacular_candidates(pantries: list[str], expire_pantries: list[str
 
 if __name__ == "__main__":
     #테스트용
-    test_ingredients = ["garlic", "onion", "chicken"]
-    expire_pantries = ["garlic"]
+    test_ingredients = []
+    expire_pantries = []
     try:
         candidates=search_spoonacular_candidates(test_ingredients, expire_pantries=expire_pantries, number=10)
         for recipe in candidates:
