@@ -119,8 +119,8 @@ def translate_ingredients(pantries: list[str]) -> list[str]:
             pantries_en.append(name_en)
     return pantries_en
 
-
-def main() -> None:
+if __name__ == "__main__":
+    # 테스트용
     pantries = ["돼지고기", "쇠고기", " 대파 ", "청양 고추", "샬롯", "", "호박", "샬롯"]
 
     found, missing = lookup_ingredients(pantries)
@@ -129,10 +129,4 @@ def main() -> None:
     print("못 찾은 것:")
     pprint(missing)
 
-    # 실제 LLM 호출: 1번째는 못 찾은 재료(샬롯, 호박)를 LLM에 묻고, 2번째는 사전(메모리)에서 끝나야 한다
-    print("1번째:", translate_ingredients(pantries))
-    print("2번째:", translate_ingredients(pantries))
-
-
-if __name__ == "__main__":
-    main()
+    print(translate_ingredients(pantries))
