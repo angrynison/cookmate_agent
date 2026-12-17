@@ -95,6 +95,10 @@ def search_recipes_mfds(pantries: list[str], expire_pantries: list[str], number:
         missing = len(recipe_keys - my_keys)
         scored.append((matched, missing, expire_used_count, recipe))
 
+    if not scored:
+        print("매칭되는 재료가 없어 식약처 랜덤 레시피로 대체합니다")
+        return random.sample(mfds_recipes, 3)
+
     scored.sort(key=lambda item: (-item[0], item[1]))  
 
     formatted_recipes = []
