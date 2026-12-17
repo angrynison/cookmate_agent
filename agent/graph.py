@@ -67,10 +67,10 @@ builder.add_conditional_edges("spoonacular_node", route_after_spoonacular)
 builder.add_edge("tavily_node", "ranking_node")
 
 # 랭킹 노드 연결
-builder.add_edge("ranking_node", END)
+builder.add_edge("ranking_node", "generate_final_recipe_node")
 
-# # 최종 레시피 노드 연결
-# builder.add_edge("generate_final_recipe_node", END)
+# 최종 레시피 노드 연결
+builder.add_edge("generate_final_recipe_node", END)
 
 recipe_graph = builder.compile()
 
