@@ -167,6 +167,7 @@ if __name__ == "__main__":
         for recipe in candidates:
             print(recipe.title, len(recipe.ingredients))
             print(recipe.expiring_used_count)
+            print(recipe.ingredients)
 
     except SpoonacularApiError as e:
         print(f"Error: {e}")
