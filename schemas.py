@@ -61,12 +61,12 @@ class RecipeRequest(BaseModel):
 # AI 응답 스키마 (FastAPI -> Spring Boot)
 class RecipeResponse(BaseModel):
     title: str = Field(description="레시피 제목")
-    content: List[str] = Field(description="조리 순서 및 상세 설명 (Spring Boot의 content 필드)")
+    steps: List[str] = Field(description="조리 순서 및 상세 설명 (Spring Boot의 content 필드)")
     source: str = Field(description="출처 (예: LangGraph AI Agent / Tavily Search)")
-    cookingTime: str = Field(description="조리 시간 (예: 20분)")
-    level: LevelEnum = Field(description="난이도 (Level0~Level5)")
+
     cuisine: CuisineEnum = Field(description="요리 종류 (예: 한식, 중식)")
     recipeIngredients: List[RecipeIngredient] = Field(description="레시피에 사용된 재료 목록")
+    optionalIngredients: list[RecipeIngredient] = Field(description="최종 LLM이 추가하는 있으면 좋은 재료")
 
 
 
