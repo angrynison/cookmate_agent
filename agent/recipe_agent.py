@@ -4,7 +4,7 @@ from pprint import pprint
 from typing import List, TypedDict
 
 from agent.agent_method.ingredient_translator import translate_ingredients
-from agent.agent_method.generate_recipe_llm import generate_recipe_with_llm
+from agent.agent_method.generate_final_recipe_llm import RecipeGenerationError, generate_final_recipe_with_llm
 from agent.agent_method.mfds.mfds_api import search_recipes_mfds, normalize_keys
 from agent.agent_method.spoonacular.spoonacular_api import SpoonacularApiError, search_spoonacular_candidates,normalize_names
 from agent.agent_method.ranking import rank_recipes
@@ -33,7 +33,7 @@ class RecipeState(TypedDict):
     retry_count: int
 
     # 최종 산출물
-    final_recipe: RecipeResponse
+    final_recipe: list[RecipeResponse]
 
 def translate_node(state: RecipeState):
     """
@@ -145,16 +145,23 @@ def ranking_node(state: RecipeState):
     }
 
 
-def generate_final_recipe_node(state: RecipeState):
-    """
-    1. State에서 raw_data를 꺼낸다.
-    2. 외부에 정의된 LLM 레시피 생성 로직을 실행한다.
-    3. 결과를 State의 'llm_data' 키에 담아 반환한다.
-    """
-    raw_data = state["raw_data"]
-    
-    # 순수 서비스 로직 호출
-    llm_results = generate_recipe_with_llm(raw_data)
-    pprint(f"LLM 레시피 생성 결과: {llm_results}")
+def generate_final_recipe_node(state: RecipeState) -> list[RecipeResponse]:
+
+    recipe_request = state.get("request")
+    pantries = recipe_request.pantries or []
+    expire_pantries = recipe_request.expire_pantries or []
+    candidates = state.get("ranked_candidates") or []
+
+    final_recipes: list[RecipeResponse] = []
+    for candidate in candidates:
+        try:
+            final_recipes.append(generate_final_recipe_with_llm(candidate,pantries,expire_pantries))
+        except RecipeGenerationError as e:
+            if not final_recipes:
+                raise
+            print(f"레시피 생성 실패로 중단: {candidate.title} ({e})")
+            break
+
+    print(f"LLM 레시피 생성 결과: {final_recipes}")
     # State 업데이트
-    return {"llm_data": llm_results}
+    return {"final_recipe": final_recipes}
