@@ -19,7 +19,7 @@ router = APIRouter(
 
 # response_model을 지정하면 FastAPI가 자동으로 JSON 응답을 해당 스키마에 맞춰 검증하고 포맷팅
 # 수정 필요 ai agent만 호출하면됨
-@router.post("/generate", response_model=RecipeResponse)
+@router.post("/generate", response_model=list[RecipeResponse])
 async def generate_recipe(request: RecipeRequest):
     """
     Spring Boot 서버로부터 요청받아 식품의약처 한식 레시피를 생성 
@@ -38,7 +38,8 @@ async def generate_recipe(request: RecipeRequest):
     }
 
     final_State = recipe_graph.invoke(initial_State)
-    final_data = final_State.get("final_recipe", {})
+    final_data = final_State.get("final_recipe", [])
+    return final_data
 
     
 
