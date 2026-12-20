@@ -121,7 +121,7 @@ def _validate_output(
 
     return problems
 
-def generate_final_recipe_with_llm(
+async def generate_final_recipe_with_llm(
     recipe: FormattedRecipe,
     pantries: list[str],
     expire_pantries: list[str] | None,
@@ -136,7 +136,8 @@ def generate_final_recipe_with_llm(
         )),
     ]
     try:
-        result = _get_structured_llm().invoke(messages)
+        # 동기: result = _get_structured_llm().invoke(messages)
+        result = await _get_structured_llm().ainvoke(messages)
     except _LLM_ERRORS as e:
         raise RecipeGenerationError(f"LLM 호출 실패: {type(e).__name__}") from e
 
