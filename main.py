@@ -25,6 +25,7 @@ async def recipe_generation_error_handler(request: Request, exc: RecipeGeneratio
 
 
 # 헬스 체크(Health Check) 엔드포인트
+# asyncio
 @app.get("/")
 async def health_check():
     return {
