@@ -1,9 +1,10 @@
 import json
 import re
 from functools import lru_cache
+from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI
 from agent.agent_dto import TranslatedIngredients
-from dotenv import load_dotenv
+
 _MODEL_NAME = "gpt-4o-mini"
 
 # ChatOpenAI는 환경 변수 OPENAI_API_KEY를 알아서 읽는다 (.env → 환경 변수로 올리기만 하면 됨)
