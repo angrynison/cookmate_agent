@@ -3,7 +3,6 @@ from agent.graph import recipe_graph
 from agent.agent_dto import FormattedRecipe
 from schemas import (
     RecipeIngredient,
-    LevelEnum, 
     CuisineEnum,
     RecipeRequest, 
     RecipeResponse,
@@ -37,7 +36,7 @@ async def generate_recipe(request: RecipeRequest):
         "final_recipe": None
     }
 
-    final_State = recipe_graph.invoke(initial_State)
+    final_State = await recipe_graph.ainvoke(initial_State)
     final_data = final_State.get("final_recipe", [])
     return final_data
 
@@ -54,6 +53,7 @@ async def generate_recipe(request: RecipeRequest):
 
 # 테스트 api
 @router.post("/generate/test", response_model=list[FormattedRecipe])
+# 동기: def generate_recipe(request: RecipeRequest):
 async def generate_recipe(request: RecipeRequest):
     """
     Spring Boot 서버로부터 요청받아 레시피를 생성 추후 수정 예정
@@ -66,6 +66,7 @@ async def generate_recipe(request: RecipeRequest):
     print(f"받은 유통기한 임박 재료 리스트: {request.expire_pantries}")
     print(f"받은 선호 요리 종류: {request.cuisines}")
 
-    response = recipe_graph.invoke({"request": request})
+    # 동기: response = recipe_graph.invoke({"request": request})
+    response = await recipe_graph.ainvoke({"request": request})
     
     return response.get("ranked_candidates", [])
