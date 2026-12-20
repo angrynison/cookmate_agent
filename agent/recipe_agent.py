@@ -10,6 +10,7 @@ from agent.agent_method.spoonacular.spoonacular_api import SpoonacularApiError, 
 from agent.agent_method.ranking import rank_recipes
 from agent.agent_dto import FormattedRecipe
 from schemas import RecipeRequest, RecipeResponse
+import asyncio
 
 # State 정의 (미리 정의해둔 State)
 class RecipeState(TypedDict):
@@ -145,23 +146,51 @@ def ranking_node(state: RecipeState):
     }
 
 
-def generate_final_recipe_node(state: RecipeState) -> list[RecipeResponse]:
+async def generate_final_recipe_node(state: RecipeState) -> list[RecipeResponse]:
 
     recipe_request = state.get("request")
     pantries = recipe_request.pantries or []
     expire_pantries = recipe_request.expire_pantries or []
     candidates = state.get("ranked_candidates") or []
 
+    jobs = [generate_final_recipe_with_llm(candidate,pantries,expire_pantries) for candidate in candidates]
+    # generate llm을 동시에 3개 돌린 후 gather를 통해 합침
+    # asyncio
+    results = await asyncio.gather(*jobs, return_exceptions=True)
+
     final_recipes: list[RecipeResponse] = []
-    for candidate in candidates:
-        try:
-            final_recipes.append(generate_final_recipe_with_llm(candidate,pantries,expire_pantries))
-        except RecipeGenerationError as e:
-            if not final_recipes:
-                raise
-            print(f"레시피 생성 실패로 중단: {candidate.title} ({e})")
-            break
+
+    for candidate, result in zip(candidates,results):
+        if isinstance(result, RecipeResponse):
+            final_recipes.append(result)
+        else:
+            print(f"레시피 생성 실패: {candidate.title} ({result!r})")
+
+    if not final_recipes:
+        raise RecipeGenerationError("모든 후보 레시피 생성에 실패했습니다")
 
     print(f"LLM 레시피 생성 결과: {final_recipes}")
     # State 업데이트
     return {"final_recipe": final_recipes}
+
+
+# 동기 버전 (쓰려면 generate_final_recipe_llm.py, routers/recipe.py, graph.py의 "# 동기:" 줄도 함께 바꾸기)
+# def generate_final_recipe_node(state: RecipeState) -> list[RecipeResponse]:
+#
+#     recipe_request = state.get("request")
+#     pantries = recipe_request.pantries or []
+#     expire_pantries = recipe_request.expire_pantries or []
+#     candidates = state.get("ranked_candidates") or []
+#
+#     final_recipes: list[RecipeResponse] = []
+#     for candidate in candidates:
+#         try:
+#             final_recipes.append(generate_final_recipe_with_llm(candidate,pantries,expire_pantries))
+#         except RecipeGenerationError as e:
+#             if not final_recipes:
+#                 raise
+#             print(f"레시피 생성 실패로 중단: {candidate.title} ({e})")
+#             break
+#
+#     print(f"LLM 레시피 생성 결과: {final_recipes}")
+#     return {"final_recipe": final_recipes}
