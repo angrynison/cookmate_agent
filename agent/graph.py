@@ -77,16 +77,18 @@ recipe_graph = builder.compile()
 
 # 단독 실행 테스트
 if __name__ == "__main__":
+    import asyncio
     from schemas import RecipeRequest
 
-    # 재료는 1개로 테스트 
+    # 재료는 1개로 테스트
     initial_state = {"request": RecipeRequest(
         user_id = 1,
         pantries=["김치", "두부", "소금"], 
         expire_pantries=["두부"], 
         cuisines=[CuisineEnum.한식]
         )}
-    final_state = recipe_graph.invoke(initial_state)
+    # 동기: final_state = recipe_graph.invoke(initial_state)
+    final_state = asyncio.run(recipe_graph.ainvoke(initial_state))
 
     candidates = final_state.get("ranked_candidates") or []
     print(f"후보 {len(candidates)}개")
