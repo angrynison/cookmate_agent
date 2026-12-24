@@ -17,7 +17,8 @@ _STAPLES = ["물", "소금", "설탕", "후추", "후춧가루", "식용유", "�
 def load_canonical_names() -> dict[str, str]:
     """
     검증된 사전에 있는 재료 이름(name_ko, aliases_ko)을 key로 사용
-    ex) "목살" -> "돼지고기목살", "돼지목살" -> "돼지고기목살"
+    ex) "목살" -> "목살", "돼지목살" -> "목살"
+    "".join(x.split())은 split으로 공백을 두블럭으로 나눈다음 join해서 합치는거 -> 공백제거 하는것임
     """
     names: dict[str, str] = {}
     with open(DICT_PATH, encoding ="utf-8-sig", newline="") as f:
@@ -30,16 +31,6 @@ def load_canonical_names() -> dict[str, str]:
                 if alias:
                     names["".join(alias.split())] = row["name_ko"]
     return names
-    
-def _ingredient_key(name: str) -> str:
-    """
-    사용자가 입력한 재료 이름을 사전 조회용 키로 변환
-    """
-
-    #비교용 키: 공백·줄바꿈을 모두 지운다 (" 청양 고추 " → "청양고추")
-    key = "".join(name.split())
-    key = _PREP_WORDS.sub("", key)
-    return load_canonical_names().get(key, key)  
 
 @lru_cache(maxsize=1)
 def load_mfds_recipes() -> list[FormattedRecipe]:
@@ -53,11 +44,23 @@ def load_mfds_recipes() -> list[FormattedRecipe]:
             formatted_recipes.append(FormattedRecipe.model_validate(row))
     return formatted_recipes
 
+def _ingredient_key(name: str) -> str:
+    """
+    사용자가 입력한 재료 이름을 사전 조회용 키로 변환
+    """
+
+    # 공백·줄바꿈을 모두 지운다 (" 청양 고추 " → "청양고추")
+    key = "".join(name.split())
+    # 다진,손질,불린 등등 손질어를 제외한다 ("다진감자" -> "감자")
+    key = _PREP_WORDS.sub("", key)
+    return load_canonical_names().get(key, key)  
+
 def normalize_keys(pantries: list[str]) -> set[str]:
     """
     보유 재료 → 이름표 set (기본 양념 제외, 중복 제거)
     """
     staples = {_ingredient_key(item) for item in _STAPLES}
+    # 기본 양념 제거 및 SET으로 중복 제거
     return {_ingredient_key(item) for item in pantries} - staples - {""}
 
 
@@ -69,27 +72,25 @@ def search_recipes_mfds(pantries: list[str], expire_pantries: list[str], number:
     # 로컬 저장된 mfds_recipes 스프링 빈과 같이 캐시에 등록
     mfds_recipes = load_mfds_recipes()
 
-            
-
-    # 사전에서 기본재료를 제외한 사용자가 입력한 재료 키 집합(내가 보유한 식재료 키)
-    # set 적용
-    staples = {_ingredient_key(item) for item in _STAPLES}
+    # 사용자가 입력한 Request 재료들을 정규화
     my_keys = normalize_keys(pantries)
     expire_keys = normalize_keys(expire_pantries)   
 
+    # 사용자 재료 입력이 비었을 경우 random으로 3개의 레시피 추천 
     if not my_keys:
         picked = random.sample(mfds_recipes, 3)
         return picked
 
     scored = []
     for recipe in mfds_recipes:
-        keys = {_ingredient_key(item.name) for item in recipe.ingredients}  
-        # 기본재료를 제외한 레시피 재료 키 집합
-        recipe_keys = keys - staples
-        # 레시피에서 사용한 재료 && 유통기한 임박 재료 수 계산
-        expire_used_count = len(recipe_keys.intersection(expire_keys))
+        # 레시피 키
+        recipe_keys = normalize_keys([ingredient.name for ingredient in recipe.ingredients])
+
         # 내가 보유한 재료 && 레시피 재료 
         matched = len(my_keys.intersection(recipe_keys))
+        # 레시피에서 사용한 재료 && 유통기한 임박 재료 수 계산
+        expire_used_count = len(recipe_keys.intersection(expire_keys))
+
         if matched == 0:
             continue
         missing = len(recipe_keys - my_keys)
