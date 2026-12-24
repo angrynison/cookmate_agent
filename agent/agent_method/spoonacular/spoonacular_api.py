@@ -112,10 +112,10 @@ def _ingredient_key_en(key:str) -> str:
 
     하는 일: 위에서부터 차례로 보고, 찾으면 바로 반환한다
         1. 소문자로 바꾸고 기호를 공백으로     "Hard-Boiled Eggs" -> "hard boiled eggs"
-        2. 통째로 사전에 있으면 대표 이름      "ground pork" -> "pork"
+        2. 사전에 이름 그대로 있으면 return    "ground pork" -> "pork"
         3. 가공어가 있으면 이름 그대로         "corned beef" -> "corned beef" (소고기가 아님)
         4. 앞 단어를 하나씩 떼며 사전에서 찾기  "yukon gold potatoes" -> "potato"
-           (영어 재료 이름은 보통 맨 뒤 단어가 진짜 재료)
+           (영어 재료 이름은 보통 맨 뒤 단어가 진짜 재료 뒤에서 부터 검사)
         5. 끝까지 없으면 이름 그대로           "avocado" -> "avocado"
 
     예시)
@@ -123,6 +123,7 @@ def _ingredient_key_en(key:str) -> str:
     green onion과 scallion은 같은 재료
     """
     names = load_canonical_names_en()   # 사전 dict를 받아 온다
+    # 소문자 바꾸고 기호 공백
     cleaned = _clean_name(key)
     if cleaned in names:
         return names[cleaned]
