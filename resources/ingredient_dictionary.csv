@@ -1,7 +1,7 @@
 ﻿name_ko,name_en,aliases_ko,aliases_en,source,verified
-돼지고기,pork,돈육|돼지,pork|pork shoulder|pork loin|ground pork,claude,false
+돼지고기,pork,돈육|돼지,pork|pork shoulder|pork loin|ground pork|pork tenderloin,claude,false
 삼겹살,pork belly,통삼겹|대패삼겹살,pork belly|pork belly slices,claude,false
-소고기,beef,쇠고기|우육,beef|beef chuck|ground beef|beef steak,claude,false
+소고기,beef,쇠고기|우육,beef|beef chuck|ground beef|beef steak|beef stew meat|stew meat,claude,false
 닭고기,chicken,닭|계육,chicken|whole chicken|chicken pieces,claude,false
 닭가슴살,chicken breast,가슴살,chicken breast|chicken breasts|boneless skinless chicken breast,claude,false
 닭다리살,chicken thigh,다리살|닭정육,chicken thigh|chicken thighs|boneless skinless chicken thighs,claude,false
@@ -19,7 +19,7 @@
 미역,wakame,건미역,wakame|dried wakame|dried seaweed,claude,false
 양파,onion,,onion|onions|yellow onion|white onion,claude,false
 대파,green onion,파,green onions|scallions|spring onions,claude,false
-쪽파,scallion,실파,scallions|green onions,claude,false
+쪽파,green onion,실파,scallion|scallions|green onions,claude,false
 마늘,garlic,통마늘|깐마늘,garlic|garlic cloves|minced garlic,claude,false
 생강,ginger,,ginger|fresh ginger|ginger root,claude,false
 감자,potato,,potato|potatoes|russet potatoes,claude,false
@@ -36,7 +36,7 @@
 방울토마토,cherry tomato,,cherry tomatoes|grape tomatoes,claude,false
 파프리카,bell pepper,,bell pepper|bell peppers|red bell pepper,claude,false
 피망,green bell pepper,,green bell pepper|green pepper,claude,false
-고추,chili pepper,풋고추|청양고추|홍고추,chili pepper|green chili|red chili|jalapeno,claude,false
+고추,chili pepper,풋고추|청양고추|홍고추,chili pepper|green chili|red chili|jalapeno|jalapeno pepper|scotch bonnet pepper,claude,false
 브로콜리,broccoli,,broccoli|broccoli florets,claude,false
 콩나물,soybean sprouts,,soybean sprouts|bean sprouts,claude,false
 숙주,mung bean sprouts,숙주나물,bean sprouts|mung bean sprouts,claude,false
@@ -107,3 +107,4 @@
 어묵,fish cake,오뎅|사각어묵,fish cake|fish cakes,claude,false
 다시다,beef bouillon,소고기다시다,beef bouillon|beef stock powder|bouillon,claude,false
 미원,msg,조미료|MSG,msg|monosodium glutamate,claude,false
+사슴고기,venison,,venison|venison stew meat,claude,false
