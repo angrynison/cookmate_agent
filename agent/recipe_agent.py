@@ -6,7 +6,7 @@ from typing import List, TypedDict
 from agent.agent_method.ingredient_translator import translate_ingredients
 from agent.agent_method.generate_final_recipe_llm import RecipeGenerationError, generate_final_recipe_with_llm
 from agent.agent_method.mfds.mfds_api import search_recipes_mfds, normalize_keys
-from agent.agent_method.spoonacular.spoonacular_api import SpoonacularApiError, search_spoonacular_candidates,normalize_names
+from agent.agent_method.spoonacular.spoonacular_api import SpoonacularApiError, search_spoonacular_candidates, normalize_keys_en
 from agent.agent_method.ranking import rank_recipes
 from agent.agent_dto import FormattedRecipe
 from schemas import RecipeRequest, RecipeResponse
@@ -99,8 +99,8 @@ def spoonacular_node(state: RecipeState):
         print(f"Spoonacular 실패, 식약처로 대체: {e}")
         return {"recipe_candidates": None}
 
-    pantry_count = len(normalize_names(pantries))
-    expiring_count = len(normalize_names(expire_pantries))
+    pantry_count = len(normalize_keys_en(pantries))
+    expiring_count = len(normalize_keys_en(expire_pantries))
 
     for result in spoonacular_results:
         print(f"spoonacular 랭킹 후보 : {result.title}")
