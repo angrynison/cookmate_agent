@@ -46,6 +46,9 @@ class RecipeRequest(BaseModel):
     #field_validator는 필드 하나만 검사, 두 필드를 검사할 수 있는 model_validator로 변경
     @model_validator(mode="after")
     def validate_fields(self):
+        """
+        set 중복제거 및 strip() 공백제거를 통한 정규화
+        """
         pantries_set = set(self.pantries) if self.pantries else set()
         expire_pantries_set = set(self.expire_pantries) if self.expire_pantries else set()
 
