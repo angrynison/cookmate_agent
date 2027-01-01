@@ -64,7 +64,7 @@ def normalize_keys(pantries: list[str]) -> set[str]:
     return {_ingredient_key(item) for item in pantries} - staples - {""}
 
 
-def search_recipes_mfds(pantries: list[str], expire_pantries: list[str], number: int = 10) -> list[FormattedRecipe]:
+def search_recipes_mfds(pantries: list[str], expire_pantries: list[str]) -> list[FormattedRecipe]:
     """
     오프라인 normazlied 된 mfds_recipes.json을 사용하여 재료 기반 레시피 검색
     """
@@ -103,7 +103,7 @@ def search_recipes_mfds(pantries: list[str], expire_pantries: list[str], number:
     scored.sort(key=lambda item: (-item[0], item[1]))  
 
     formatted_recipes = []
-    for matched, missing, expire_used_count, recipe in scored[:number]:
+    for matched, missing, expire_used_count, recipe in scored:
         formatted_recipes.append(recipe.model_copy
                                  (update={"used_ingredients_count": matched, 
                                           "missed_ingredients_count": missing, 
@@ -117,7 +117,7 @@ if __name__ == "__main__":
     pantries = []
     expire_pantries = []
     try: 
-        formatted_recipes = search_recipes_mfds(pantries, expire_pantries, number=5)
+        formatted_recipes = search_recipes_mfds(pantries, expire_pantries)
     except Exception as e:
         print(f"Error: {e}")
     else:
