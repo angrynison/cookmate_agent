@@ -1,27 +1,27 @@
 ﻿name_ko,name_en,aliases_ko,aliases_en,source,verified
-돼지고기,pork,돈육|돼지,pork|pork shoulder|pork loin|ground pork|pork tenderloin|pork cutlet|pork cutlets,claude,false
+돼지고기,pork,돈육|돼지,pork|pork shoulder|pork loin|ground pork|pork tenderloin|pork cutlet|pork cutlets|pork chop|pork chops,claude,false
 삼겹살,pork belly,통삼겹|대패삼겹살,pork belly|pork belly slices,claude,false
-소고기,beef,쇠고기|우육,beef|beef chuck|ground beef|beef steak|beef stew meat|stew meat,claude,false
-닭고기,chicken,닭|계육,chicken|whole chicken|chicken pieces,claude,false
+소고기,beef,쇠고기|우육,beef|beef chuck|ground beef|beef steak|beef stew meat|stew meat|flank steak,claude,false
+닭고기,chicken,닭|계육|닭고기살,chicken|whole chicken|chicken pieces|chicken meat,claude,false
 닭가슴살,chicken breast,가슴살,chicken breast|chicken breasts|boneless skinless chicken breast,claude,false
 닭다리살,chicken thigh,다리살|닭정육,chicken thigh|chicken thighs|boneless skinless chicken thighs,claude,false
 베이컨,bacon,,bacon|bacon slices|bacon strips|bacon cubes,claude,false
 햄,ham,슬라이스햄,ham|deli ham|ham slices|ham steak,claude,false
 소시지,sausage,소세지|비엔나소시지,sausage|sausages|bulk sausage|sausage links,claude,false
-새우,shrimp,칵테일새우|생새우,shrimp|prawns|raw shrimp,claude,false
-오징어,squid,,squid|calamari,claude,false
-참치,tuna,참치캔,tuna|canned tuna|tuna in water,claude,false
+새우,shrimp,칵테일새우|생새우|새우살,shrimp|prawns|raw shrimp|shrimps|shrimp meat,claude,false
+오징어,squid,,squid|calamari|squid rings|squid tubes,claude,false
+참치,tuna,참치캔,tuna|canned tuna|tuna in water|tuna can,claude,false
 연어,salmon,,salmon|salmon fillet|salmon fillets,claude,false
 고등어,mackerel,,mackerel|mackerel fillets,claude,false
-멸치,anchovy,국물멸치|잔멸치|볶음멸치,anchovies|anchovy|dried anchovies,claude,false
+멸치,anchovy,국물멸치|잔멸치|볶음멸치,anchovies|anchovy|dried anchovies|dried anchovy,claude,false
 조개,clam,바지락|모시조개,clams|littleneck clams,claude,false
 김,nori,조미김|김밥김,nori|nori sheets|seaweed sheets|roasted seaweed,claude,false
 미역,wakame,건미역,wakame|dried wakame|dried seaweed,claude,false
-양파,onion,,onion|onions|yellow onion|white onion,claude,false
-대파,green onion,파,green onions|scallions|spring onions,claude,false
+양파,onion,,onion|onions|yellow onion|white onion|red onion|red onions,claude,false
+대파,green onion,파,green onions|scallions|spring onions|green onion|scallion|spring onion,claude,false
 쪽파,green onion,실파,scallion|scallions|green onions,claude,false
-마늘,garlic,통마늘|깐마늘,garlic|garlic cloves|minced garlic,claude,false
-생강,ginger,,ginger|fresh ginger|ginger root,claude,false
+마늘,garlic,통마늘|깐마늘,garlic|garlic cloves|minced garlic|garlic clove,claude,false
+생강,ginger,,ginger|fresh ginger|ginger root|ginger paste,claude,false
 감자,potato,,potato|potatoes|russet potatoes,claude,false
 고구마,sweet potato,,sweet potato|sweet potatoes,claude,false
 당근,carrot,,carrot|carrots,claude,false
@@ -34,23 +34,23 @@
 오이,cucumber,,cucumber|cucumbers,claude,false
 토마토,tomato,,tomato|tomatoes,claude,false
 방울토마토,cherry tomato,,cherry tomatoes|grape tomatoes,claude,false
-파프리카,bell pepper,,bell pepper|bell peppers|red bell pepper,claude,false
-피망,green bell pepper,,green bell pepper|green pepper,claude,false
-고추,chili pepper,풋고추|청양고추|홍고추,chili pepper|green chili|red chili|jalapeno|jalapeno pepper|scotch bonnet pepper,claude,false
-브로콜리,broccoli,,broccoli|broccoli florets,claude,false
-콩나물,soybean sprouts,,soybean sprouts|bean sprouts,claude,false
-숙주,mung bean sprouts,숙주나물,bean sprouts|mung bean sprouts,claude,false
-부추,garlic chives,,garlic chives|chives|chinese chives,claude,false
-깻잎,perilla leaves,,perilla leaves|shiso,claude,false
+파프리카,bell pepper,빨강파프리카|노랑파프리카,bell pepper|bell peppers|red bell pepper|green bell pepper|green pepper,claude,false
+피망,bell pepper,청피망|홍피망,green bell pepper|green pepper,claude,false
+고추,chili pepper,풋고추|청양고추|홍고추,chili pepper|green chili|red chili|jalapeno|jalapeno pepper|scotch bonnet pepper|chili|chilies|chillies|chiles|chili peppers|poblano pepper,claude,false
+브로콜리,broccoli,브로컬리,broccoli|broccoli florets,claude,false
+콩나물,bean sprouts,,soybean sprouts|bean sprouts,claude,false
+숙주,bean sprouts,숙주나물,bean sprouts|mung bean sprouts,claude,false
+부추,chives,,garlic chives|chives|chinese chives,claude,false
+깻잎,perilla leaves,,perilla leaves|shiso|shiso leaves,claude,false
 상추,lettuce,,lettuce|lettuce leaves|romaine lettuce,claude,false
-표고버섯,shiitake mushroom,표고,shiitake mushrooms|dried shiitake mushrooms,claude,false
+표고버섯,shiitake mushroom,표고,shiitake mushrooms|dried shiitake mushrooms|dried shiitake mushroom|shitake mushrooms,claude,false
 팽이버섯,enoki mushroom,팽이,enoki mushrooms,claude,false
-새송이버섯,king oyster mushroom,새송이,king oyster mushrooms,claude,false
+새송이버섯,king oyster mushroom,새송이,king oyster mushrooms|king trumpet mushrooms,claude,false
 느타리버섯,oyster mushroom,느타리,oyster mushrooms,claude,false
 양송이버섯,button mushroom,양송이,button mushrooms|white mushrooms|mushrooms,claude,false
 배,pear,,pear|pears|asian pear,claude,false
 사과,apple,,apple|apples,claude,false
-레몬,lemon,레몬즙,lemon|lemons|lemon juice,claude,false
+레몬,lemon,레몬즙,lemon|lemons|lemon juice|lemon zest|lemon peel|lemon rind,claude,false
 바나나,banana,,banana|bananas,claude,false
 달걀,egg,계란|날계란,eggs|egg|large eggs,claude,false
 우유,milk,,milk|whole milk,claude,false
@@ -63,21 +63,21 @@
 밥,cooked rice,공기밥|흰밥,cooked rice|steamed rice,claude,false
 밀가루,flour,중력분|박력분|강력분,flour|all purpose flour,claude,false
 빵가루,breadcrumbs,,breadcrumbs|panko|bread crumbs,claude,false
-국수,noodles,소면|중면,noodles|somen noodles|thin noodles,claude,false
-당면,glass noodles,,glass noodles|sweet potato noodles|cellophane noodles,claude,false
-떡,rice cake,떡볶이떡|가래떡,rice cakes|korean rice cakes,claude,false
+국수,noodles,소면|중면,noodles|somen noodles|thin noodles|somyeon,claude,false
+당면,glass noodles,,glass noodles|sweet potato noodles|cellophane noodles|sweet potato vermicelli|sweet potato vermicelli noodles,claude,false
+떡,rice cake,떡볶이떡|가래떡,rice cakes|korean rice cakes|tteok,claude,false
 파스타,pasta,스파게티면,pasta|spaghetti,claude,false
 김치,kimchi,배추김치,kimchi,claude,false
-간장,soy sauce,진간장|양조간장|국간장,soy sauce|low sodium soy sauce|light soy sauce,claude,false
+간장,soy sauce,진간장|양조간장|국간장|저염간장,soy sauce|low sodium soy sauce|light soy sauce|soy sauce for soup,claude,false
 고추장,gochujang,,gochujang|korean chili paste|red pepper paste,claude,false
-된장,doenjang,,doenjang|soybean paste|miso,claude,false
-고춧가루,gochugaru,고추가루,gochugaru|korean red pepper flakes|red pepper flakes,claude,false
+된장,miso,,doenjang|soybean paste|miso,claude,false
+고춧가루,gochugaru,고추가루,gochugaru|korean red pepper flakes|red pepper flakes|pepper flakes|chili flakes|chilli flakes|chili pepper flakes,claude,false
 참기름,sesame oil,,sesame oil|toasted sesame oil,claude,false
 들기름,perilla oil,,perilla oil,claude,false
-깨,sesame seeds,참깨|통깨|볶은깨,sesame seeds|toasted sesame seeds,claude,false
-맛술,mirin,미림,mirin|rice wine,claude,false
+깨,sesame seeds,참깨|통깨|볶은깨,sesame seeds|toasted sesame seeds|sesame,claude,false
+맛술,mirin,미림,mirin|rice wine|cooking wine,claude,false
 굴소스,oyster sauce,,oyster sauce,claude,false
-물엿,corn syrup,올리고당|조청,corn syrup|rice syrup,claude,false
+물엿,corn syrup,올리고당|조청,corn syrup|rice syrup|oligodang,claude,false
 소금,salt,천일염|꽃소금,salt|sea salt|kosher salt,claude,false
 설탕,sugar,백설탕|흰설탕,sugar|granulated sugar|white sugar,claude,false
 흑설탕,brown sugar,황설탕,brown sugar|light brown sugar,claude,false
@@ -95,11 +95,11 @@
 양지,beef brisket,소양지|양지머리,beef brisket|brisket,claude,false
 사태,beef shank,소사태,beef shank|beef shin,claude,false
 명태,pollock,동태|생태|코다리,pollock|alaska pollock|pollock fillet,claude,false
-황태,dried pollock,북어|황태채|북어채,dried pollock|dried pollack,claude,false
+황태,dried pollock,북어|황태채|북어채,dried pollock|dried pollack|shredded dried pollock,claude,false
 쭈꾸미,baby octopus,주꾸미,baby octopus|octopus,claude,false
 꼬막,cockle,새꼬막|참꼬막,cockles|cockle,claude,false
 청경채,bok choy,,bok choy|baby bok choy|pak choi,claude,false
-고수,cilantro,고수잎,cilantro|fresh cilantro|coriander leaves,claude,false
+고수,cilantro,고수잎,cilantro|fresh cilantro|coriander leaves|cilantro leaves,claude,false
 쑥갓,chrysanthemum greens,,chrysanthemum greens|crown daisy,claude,false
 꽈리고추,shishito pepper,,shishito peppers|shishito pepper,claude,false
 적양파,red onion,자색양파,red onion|red onions,claude,false
@@ -109,4 +109,68 @@
 미원,msg,조미료|MSG,msg|monosodium glutamate,claude,false
 사슴고기,venison,,venison|venison stew meat,claude,false
 크림치즈,cream cheese,,cream cheese,claude,false
-생강가루,ground ginger,생강분말,ground ginger|ginger powder,claude,false
+생강가루,ground ginger,생강분말,ground ginger|ginger powder|powdered ginger,claude,false
+호두,walnuts,,walnut|walnuts,claude,false
+잣,pine nuts,,pine nut|pine nuts,claude,false
+땅콩,peanuts,,peanut|peanuts,claude,false
+아몬드,almonds,아몬드슬라이스,almond|almonds|sliced almond|sliced almonds,claude,false
+밤,chestnuts,,chestnut|chestnuts,claude,false
+대추,jujubes,,jujube|jujubes,claude,false
+딸기,strawberries,,strawberry|strawberries,claude,false
+블루베리,blueberries,,blueberry|blueberries,claude,false
+크랜베리,cranberries,,cranberry|cranberries,claude,false
+오렌지,orange,,orange|oranges|orange zest,claude,false
+라임,lime,라임즙|라임주스,lime|limes|lime juice|lime zest|lime wedges,claude,false
+아보카도,avocado,,avocado|avocados,claude,false
+홍합,mussels,,mussel|mussels,claude,false
+관자,scallops,가리비관자,scallop|scallops,claude,false
+검은콩,black beans,검정콩|서리태,black bean|black beans,claude,false
+병아리콩,chickpeas,,chickpea|chickpeas,claude,false
+강낭콩,kidney beans,,kidney bean|kidney beans,claude,false
+완두콩,peas,,pea|peas|green peas,claude,false
+옥수수,corn,옥수수콘|스위트콘,corn|corn kernels|sweet corn,claude,false
+검은깨,black sesame seeds,흑임자,black sesame|black sesame seeds,claude,false
+가지,eggplant,,eggplant|eggplants,claude,false
+샐러리,celery,셀러리,celery|celery stalks,claude,false
+샬롯,shallot,,shallot|shallots,claude,false
+비트,beet,,beet|beets|red beet,claude,false
+다시마,kelp,건다시마,kelp|kombu|dried kelp,claude,false
+전분,cornstarch,녹말|녹말가루|전분가루|옥수수전분|감자전분,cornstarch|corn starch|cornflour|starch|potato starch,claude,false
+달걀노른자,egg yolk,계란노른자|노른자,egg yolk|egg yolks,claude,false
+달걀흰자,egg white,계란흰자|흰자,egg white|egg whites,claude,false
+요거트,yogurt,요구르트|플레인요거트|플레인요구르트|그릭요거트,yogurt|plain yogurt|greek yogurt,claude,false
+파마산치즈,parmesan cheese,파마산|파르메산치즈|파마산치즈가루,parmesan cheese|parmesan|parmigiano reggiano|parmigiano reggiano cheese,claude,false
+리코타치즈,ricotta cheese,리코타,ricotta cheese|ricotta,claude,false
+페타치즈,feta cheese,페타,feta cheese|feta,claude,false
+염소치즈,goat cheese,고트치즈,goat cheese,claude,false
+코코넛밀크,coconut milk,,coconut milk,claude,false
+아몬드밀크,almond milk,아몬드우유,almond milk,claude,false
+두유,soy milk,,soy milk,claude,false
+땅콩버터,peanut butter,피넛버터,peanut butter,claude,false
+코코넛오일,coconut oil,코코넛유,coconut oil,claude,false
+고추기름,chili oil,,chili oil,claude,false
+발사믹식초,balsamic vinegar,발사믹|발사믹비네거,balsamic vinegar|balsamic,claude,false
+멸치액젓,fish sauce,액젓|까나리액젓|피시소스|피쉬소스,fish sauce|anchovy sauce|anchovy fish sauce,claude,false
+머스터드,mustard,머스타드,mustard,claude,false
+청주,sake,정종|사케,sake|cheongju,claude,false
+닭육수,chicken broth,치킨육수|치킨스톡,chicken broth|chicken stock,claude,false
+소고기육수,beef broth,쇠고기육수,beef broth|beef stock,claude,false
+채소육수,vegetable broth,야채육수,vegetable broth|vegetable stock|veggie broth,claude,false
+식빵,bread,,bread|white bread,claude,false
+라면,ramen noodles,,ramen|ramen noodles,claude,false
+양고기,lamb,,lamb|lamb stew meat,claude,false
+칠리파우더,chili powder,칠리가루,chili powder|chilli powder,claude,false
+카이엔페퍼,cayenne pepper,,cayenne pepper|cayenne|cayenne powder|ground cayenne,claude,false
+바질,basil,바질잎,basil|basil leaves,claude,false
+파슬리,parsley,,parsley|parsley leaves,claude,false
+파슬리가루,parsley,,parsley,claude,false
+월계수잎,bay leaf,월계수,bay leaf|bay leaves,claude,false
+타임,thyme,,thyme|thyme leaves,claude,false
+민트,mint,민트잎|박하잎,mint|mint leaves,claude,false
+계피,cinnamon,시나몬,cinnamon|ground cinnamon|cinnamon stick|cinnamon powder,claude,false
+계피가루,cinnamon,시나몬가루|시나몬파우더,cinnamon,claude,false
+강황가루,turmeric,강황|울금가루,turmeric|turmeric powder|ground turmeric,claude,false
+큐민,cumin,커민|쿠민|큐민가루,cumin|ground cumin|cumin powder|cumin seeds,claude,false
+물밤,water chestnuts,,water chestnut|water chestnuts,claude,false
+껍질완두콩,snow peas,깍지완두콩|스냅피,snow pea|snow peas|snap pea|snap peas|sugar snap peas,claude,false
+동부콩,black eyed peas,,black eyed peas|blackeyed peas,claude,false
