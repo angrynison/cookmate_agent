@@ -69,9 +69,6 @@ def mfds_node(state: RecipeState):
     pantry_count = len(normalize_keys(pantries))
     expiring_count = len(normalize_keys(expire_pantries))
 
-    for result in mfds_results:
-        print(f"mfds 랭킹 후보 : {result.title}")
-
     print(f"보유 재료 수 : {pantry_count}, 유통기한 임박 재료 수 : {expiring_count}")
 
     # State 업데이트
