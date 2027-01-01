@@ -19,7 +19,6 @@ def score_recipes(recipe: FormattedRecipe, pantry_count: int, expiring_count: in
     레시피가 사용한 내 재료 / 레시피가 사용한 내 재료 + 레시피가 사용한 재료 중 내 재료가 아닌것
     """
     fill_rate = recipe_used / (recipe_used + recipe_missed) if (recipe_used + recipe_missed) > 0 else 0
-    print(f"레시피가 재료 중 내 재료가 사용된 충족률 : {fill_rate}" )
 
     # 사용률: 레시피가 내가 보유한 식재료를 얼마나 다양하게 소비 시키는지 -> 식재료를 엄청나게 많이 가지고 있을때 식재료 소비량이 늘어나면 음식물 쓰레기가 줄어듦  
     # used(레시피 기준 내 재료 사용 수)가 보유 재료 수(내 재료 기준)를 넘을 수도 있다
@@ -27,14 +26,12 @@ def score_recipes(recipe: FormattedRecipe, pantry_count: int, expiring_count: in
     레시피가 사용한 내 재료 / 내가 보유한 식재료
     """
     usage_rate = min(recipe_used, pantry_count) / pantry_count if pantry_count > 0 else 0
-    print(f"내가 보유한 식재료 사용률 :  {usage_rate}")
 
     # 유통기한 임박 재료 사용률 -> 음식물 쓰레기 줄어들기
     """
     레시피에서 사용한 재료중 유통기한이 임박한 내 재료 / 내가 보유한 식재료 중 유통기한이 임박한 재료
     """
     expiring_usage_rate = expiring_used / expiring_count if expiring_count > 0 else 0
-    print(f"유통기한 임박 재료 사용률 :  {expiring_usage_rate}")
 
     return fill_rate + usage_rate * 0.3 + expiring_usage_rate * 0.5
 
